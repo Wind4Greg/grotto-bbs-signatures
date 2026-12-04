@@ -2,8 +2,8 @@
 /* eslint-disable max-len */
 /*
   Generates the pseudonym test vectors in the compact Sigma proof format
-  (lib/PseudonymSigma.js, a proposal following Blind BBS PR #63), from
-  inputs/, into outputs/sigma/. Run from the repository root:
+  (lib/PseudonymSigma.js; pseudonym draft PR #19, following Blind BBS PR #63),
+  from inputs/, into outputs/sigma/. Run from the repository root:
 
     node NymTestGeneration/nymSigmaTestGen.js
 
@@ -12,16 +12,19 @@
     TestDRNG-SIGMA-PROOFS-CMPT-<ciphersuite>-BbsProofWithPseudonym-<suite>-<file>
   A signature vector reuses the commitment of the commit vector with the same
   blind messages and prover nyms when there is one, and otherwise commits
-  under its own tag; either way its nonceTag is recorded. Every output is
-  self-checked, and checked against the old-format vectors in
-  pseudonym_test/fixture_data for all values the Sigma change leaves alone.
+  under its own tag; either way its nonceTag is recorded (PR #19 records it
+  only in the second case). Every output is self-checked, checked against the
+  old-format vectors in pseudonym_test/fixture_data for all values the Sigma
+  change leaves alone, and compared with PR #19's fixtures in
+  sigma_test/fixture_data/nym-sigma.
 */
 import {API_ID_PSEUDONYM_BBS_SHA, API_ID_PSEUDONYM_BBS_SHAKE, bytesToHex,
   hexToBytes, numberToHex} from '../lib/BBS.js';
 import {BlindSignWithNym, CommitWithNym, ProofGenWithNym, ProofVerifyWithNym,
   VerifyFinalizeWithNym} from '../lib/PseudonymSigma.js';
-import {commitPick, commitTrace, hex, legacyBatch, nonceTag, pointHex,
-  proofPick, proofTrace} from '../BlindTestGeneration/sigmaGenUtils.js';
+import {commitPick, commitTrace, compareToReference, hex, legacyBatch,
+  nonceTag, pointHex, proofPick, proofTrace}
+  from '../BlindTestGeneration/sigmaGenUtils.js';
 import {copyFile, mkdir, readdir, readFile, writeFile} from 'fs/promises';
 import {dirname} from 'path';
 import {fileURLToPath} from 'url';
@@ -29,9 +32,11 @@ import {testDRNG} from '../lib/Sigma.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OLD = __dirname + '/../pseudonym_test/fixture_data/';
+const REF = __dirname + '/../sigma_test/fixture_data/nym-sigma/';
 const toMsgs = list => (list || []).map(([flag, v]) => [flag, hexToBytes(v)]);
 const toScalars = list => list.map(s => BigInt('0x' + s));
 const problems = [];
+const mismatches = [];
 
 function expectSame(what, got, old) {
   if(JSON.stringify(got) !== JSON.stringify(old)) {
@@ -42,6 +47,21 @@ function expectSame(what, got, old) {
 async function write(dir, fn, obj) {
   await mkdir(dir, {recursive: true});
   await writeFile(dir + fn, JSON.stringify(obj, null, 2) + '\n');
+  // Compare with PR #19's fixture of the same name.
+  const [suite, kind] = dir.split('/').filter(Boolean).slice(-2);
+  let ref;
+  try {
+    ref = JSON.parse(await readFile(`${REF}${suite}/${kind}/${fn}`));
+  } catch{
+    return;
+  }
+  if(kind === 'nymSignature' && !ref.mockRngParameters.commit.nonceTag) {
+    delete obj.mockRngParameters.commit.nonceTag;
+  }
+  const diff = compareToReference(obj, ref);
+  if(diff.length) {
+    mismatches.push(`${suite}/${kind}/${fn}: ${diff.join(', ')}`);
+  }
 }
 
 async function commit(f, suite, tagFile, api_id) {
@@ -149,6 +169,7 @@ for(const [suite, api_id] of [['bls12-381-sha-256', API_ID_PSEUDONYM_BBS_SHA],
       commitment_rands: addZkp.commitment_rands.map(hex)
     };
     f.trace = proofTrace(trace, U, pseudonym);
+    f.trace.OP = pointHex(trace.OP);
     for(const k of ['pseudonym', 'add_zkp_info']) {
       expectSame(`${suite}/${fn} ${k}`, f[k], old[k]);
     }
@@ -167,4 +188,11 @@ if(problems.length) {
   process.exitCode = 1;
 } else {
   console.log('All values independent of the proof system match the old-format vectors.');
+}
+if(mismatches.length) {
+  console.log('Differences from PR #19\'s fixtures:');
+  mismatches.forEach(p => console.log('  ' + p));
+  process.exitCode = 1;
+} else {
+  console.log('All outputs match PR #19\'s fixtures.');
 }
