@@ -1,0 +1,62 @@
+{
+  "caseName": "Valid Zero Blind Messages and Half Signer Messages Revealed Proof",
+  "mockRngParameters": {
+    "SEED": "3.141592653589793238462643383279",
+    "proof": {
+      "DST": "BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_H2G_HM2S_PROOF_MOCK_RANDOM_SCALARS_DST_",
+      "count": 11,
+      "nonceTag": "TestDRNG-SIGMA-PROOFS-CMPT-sigma-proofs_Shake128_BLS12381-BbsProofWithCommitments-bls12-381-shake-256-proof005"
+    }
+  },
+  "signerPublicKey": "92d37d1d6cd38fea3a873953333eab23a4c0377e3e049974eb62bd45949cdeb18fb0490edcd4429adff56e65cbce42cf188b31bddbd619e419b99c2c41b38179eb001963bc3decaae0d9f702c7a8c004f207f46c734a5eae2e8e82833f3e7ea5",
+  "signatureFile": "signature005.json",
+  "header": "11223344556677889900aabbccddeeff",
+  "presentationHeader": "bed231d880675ed101ead304512e043ade9958dd0241ea70b4b3957fba941501",
+  "messageDisclosures": [
+    "DISCLOSE",
+    "HIDE",
+    "DISCLOSE",
+    "HIDE",
+    "DISCLOSE",
+    "HIDE",
+    "DISCLOSE",
+    "HIDE",
+    "DISCLOSE",
+    "HIDE"
+  ],
+  "blindMessageDisclosures": [],
+  "L": 10,
+  "proof": "a3c75432eedfbc1e22d19fb058f2f5dcd455d46581ec31d2f57aa45cf1564498c0e0568d84f23bc3d405800eb750427f8a5c3a126436c5006982be67829ccfa2fa506549964b4dc66371320686789988fb1e0aa0418cfcb928a3b9d54630455e9104f9a1862647dda61c9434a1aab7a4f20ec1331570ac293f81abf16df89823eb65addf97b1211f31d36ec6b675cfa265d6991595e25e177bef796cbec8414e613f03d8fba5753a8a4de5e433b3bf1f66d403bbc55421b3c7eee5d2449beb9caf60dab635f3fd4408d8c8bd54bb8cc166ad6d3f54a5959d33b09c94166fbc8e1012b3a7cb9c4e91610a3d1a44a2849436d5aba24bec7e208275e2c881f3d8a4c9fe6f854ee6452916571d189bd460cd4765986bd9212e4d7d648ccb84d54c1ad1d1eecd1c5915d66a5ef8b5d528b3c1421afe54c06a52566c9aa7e2dafacde3e6bf21873c96dfd335cedd29fa2efb431f4a216107f20f47a7657cb0d5bb5bbbe121d58a2fad473dadcce6e6bd3c2ec939007d830e0e32d47e5721186805ed483262c503b1fedb192bf18a3324efa56811bc13f206208d6851ff7af257fe16eceda7d1c19eb0b76d438198ab3616f5a15d4c747cd304dc993a29d2cf13f6c036fe039af77a1bc5b892e665bb4c8e87da",
+  "result": {
+    "valid": true
+  },
+  "trace": {
+    "randomScalars": {
+      "r1": "517c6ba25814e7e8a6b1e1e7a1eaefbd13a47b874a249094592b51295c896be6",
+      "r2": "17d278dc4ff520d8bcde7c7f35e635c19d9d0e19e0f32e4900e4a69af300b2f6",
+      "e_Tilde": "3c7f1057cfd2c06f32894d34a783ff0656122bbf6f5034ecabada5e56d9fc9bd",
+      "r1_Tilde": "1f7e0519c06b2d9048503908d0fdc06d8fc11673ecf431253be0e178cb95a83b",
+      "r3_Tilde": "156e468b4f873cb0b9cc88fe2ed00d350ceab45c2d8633aa804b7fd9e334e2ba",
+      "m_tilde_scalars": [
+        "0c3a14b93582c0a35977eb0de83bca40afb26c449625e7c0dd9590a7333dd0d5",
+        "07372a81b2c731bb426d5e1a6f6782e9241a4c6e3981628b1e768e7a2ac3b103",
+        "24ee86b6d2d62d48afda8d7167a6e61a1abc2dd6e4ec18668946efaed23b94cc",
+        "586e854ba80ac292ec68d821993bd8d9d0b4289ba698e7bae099e9aaca0386c5",
+        "627312de947e9fe3c0ca40f75aaa68a9e58f339d662c8932599cfc81676f8e17",
+        "5d4c747cd304dc993a29d2cf13f6c036fe039af77a1bc5b892e665bb4c8e87da"
+      ],
+      "s_i": [],
+      "s_tilde_i": []
+    },
+    "A": "a31594b430e1e8a60f8d5f7da334e4141a67b0955bf6cf4daeed3b439034badd7313a4f82d787e675f4ce24ff9d90b8e",
+    "Abar": "a3c75432eedfbc1e22d19fb058f2f5dcd455d46581ec31d2f57aa45cf1564498c0e0568d84f23bc3d405800eb750427f",
+    "Bbar": "8a5c3a126436c5006982be67829ccfa2fa506549964b4dc66371320686789988fb1e0aa0418cfcb928a3b9d54630455e",
+    "D": "9104f9a1862647dda61c9434a1aab7a4f20ec1331570ac293f81abf16df89823eb65addf97b1211f31d36ec6b675cfa2",
+    "T1": "a45ba475bf1be749d2bbeafc53162299f1bb6dbb4a027c080a9fb0d23bb6c7b0821a7b14027e1ddb217b86399cfc6797",
+    "T2": "a941ffeb475f84eb32e2fbd6c6c7eba668289638aaab9c2a06624bcd3add8852f813c31dba1fbf8d414018fb54d40139",
+    "C_i": [],
+    "C_tilde_i": [],
+    "domain": "62638964b2b8eb67c2635a8b87731e2f876e7e84fc4f051903022a731c5fe3b8",
+    "challenge": "65d6991595e25e177bef796cbec8414e613f03d8fba5753a8a4de5e433b3bf1f"
+  }
+}
