@@ -26,7 +26,8 @@ for(const api_id of [API_ID_BBS_SHA, API_ID_BBS_SHAKE]) {
     before(async function() {
       msgs_in_octets = msgs2scalarsVector.cases.map(
         tst => {
-          return {type: tst.type, value: hexToBytes(tst.message)};
+          return [tst.type === 'Scalar' ? 'RAW' : 'HASH',
+            hexToBytes(tst.message)];
         });
       test_scalars = msgs2scalarsVector.cases.map(
         tst => BigInt('0x' + tst.scalar));
