@@ -16,3 +16,19 @@ Fixture sources:
 - `fixture_data/sigma-protocols-04-bls12381.json`: extracted from the text of
   draft-irtf-cfrg-sigma-protocols-04, Appendix A.3.
 - `fixture_data/blind-pr63/`: copied from `fixtures/fixture_data` of PR #63.
+- `nymSigma.js`: pseudonyms on Sigma proofs ([lib/PseudonymSigma.js](../lib/PseudonymSigma.js)),
+  a proposal since the pseudonym draft has not been updated for PR #63. Runs
+  every old-format vector in `pseudonym_test/fixture_data` through the new
+  code: values the proof system does not affect (commitment points, prover
+  blinds, signatures, pseudonyms, Abar/Bbar/D, domain, C_i, add_zkp_info)
+  must match exactly; new commitments and proofs must verify, match the
+  proposed vectors in `fixture_data/nym-sigma/` byte-for-byte, and be
+  rejected when tampered with or checked against the wrong context,
+  pseudonym, presentation header or nym vector length.
+
+Generators (outputs go to the gitignored `outputs/sigma/`):
+
+- `node BlindTestGeneration/sigmaTestGen.js`: Blind BBS vectors in the PR #63
+  format; compares every output with PR #63's fixtures (all match).
+- `node NymTestGeneration/nymSigmaTestGen.js`: the proposed pseudonym vectors,
+  copied into `fixture_data/nym-sigma/`.

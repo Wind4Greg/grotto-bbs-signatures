@@ -1,0 +1,74 @@
+{
+  "caseName": "Valid Half Blind Messages and All Signer Messages Revealed Proof",
+  "mockRngParameters": {
+    "SEED": "3.141592653589793238462643383279",
+    "proof": {
+      "DST": "BBS_BLS12381G1_XMD:SHA-256_SSWU_RO_H2G_HM2S_PROOF_MOCK_RANDOM_SCALARS_DST_",
+      "count": 9,
+      "nonceTag": "TestDRNG-SIGMA-PROOFS-CMPT-sigma-proofs_Shake128_BLS12381-BbsProofWithPseudonym-bls12-381-sha-256-nymProof002"
+    }
+  },
+  "signerPublicKey": "a820f230f6ae38503b86c70dc50b61c58a77e45c39ab25c0652bbaa8fa136f2851bd4781c9dcde39fc9d1d52c9e60268061e7d7632171d91aa8d460acee0e96f1e7c4cfb12d3ff9ab5d5dc91c277db75c845d649ef3c4f63aebc364cd55ded0c",
+  "signatureFile": "nymSignature004.json",
+  "header": "11223344556677889900aabbccddeeff",
+  "presentationHeader": "bed231d880675ed101ead304512e043ade9958dd0241ea70b4b3957fba941501",
+  "context_id": "bbb4750cdce6d2122bb4c4f039b6ad5a79f028eb448013a38636a95d63af360a",
+  "messageDisclosures": [
+    "DISCLOSE",
+    "DISCLOSE",
+    "DISCLOSE",
+    "DISCLOSE",
+    "DISCLOSE",
+    "DISCLOSE",
+    "DISCLOSE",
+    "DISCLOSE",
+    "DISCLOSE",
+    "DISCLOSE"
+  ],
+  "blindMessageDisclosures": [
+    "DISCLOSE",
+    "HIDE",
+    "DISCLOSE",
+    "HIDE",
+    "DISCLOSE"
+  ],
+  "L": 10,
+  "proof": "a9067eac3cb7bafbb54e639890583ecef49e646aeec069a8928a04cdc68ddb06236678db77c07f400fb6882ab5aae6bf93f1919bfece83649f9717f5976e75a4d35a168ec81cd09a890fbb0ab83625b2bf5cb37e707bc7b1867ddb42538de5cda84e99d1a905304d8e94455054fe91f90bbf4387a65328b370336fdb75b6f274f0096d61363c58a07a2764254cf0f7d25cd5d4064f46bd399398366ab4d79ea13e6e280ce19f3c58c562ac06f4fb99c158180de3870e6d328829b16fcdea6c0b641cda76a6280fc1e0385a84506c8e8b038c941fc77e41e7d2af9b89c38b373254e195820f46492bdedf8c0deb7e5bf24098f534e96674edfa62a90e45c27aa061c1cb13abc1017ff0fe25e3eaf5ad1e1ad80c1c081a93353b517730358b93dbe07ada221bc11b9c4e9d33196dd513ce211db8ba044125d7d427be74ecc3f60ec66e5a490ae045edd9cd6c90edf3bc4c2a2dfcab553900df87f3542257fe7d924949658166d7337869128509394dda216a3f5d5eeb4487abe77be2e6cc294cb2db24d8bfe57eff67cc4dfa9a67ada579",
+  "pseudonym": "b04bd002c85e31d2735ee2e6b36aea85147cbf197934f99ae26a7da73b98ebc34561848426aded0967e07fb333f79487",
+  "result": {
+    "valid": true
+  },
+  "add_zkp_info": {
+    "committed_message_scalars": [],
+    "commitment_rands": []
+  },
+  "trace": {
+    "randomScalars": {
+      "r1": "3f7f8e5116d83e95bcc525249ad54ff216e7c4c15aad548320db23d7a7fd72cb",
+      "r2": "423372f6da6b802f861ac89bb679e6725cf996040fe214fb9f98883b853ff541",
+      "e_Tilde": "1173f9fe197c06f06c0cd985e5c121594d6f565940ae4664fdbb87aa76e1918d",
+      "r1_Tilde": "337c3d75b25270c5b8f6fbd4990019becc433de4ad525c15109d7f093828f982",
+      "r3_Tilde": "156dbba25df0cc738679d6a068f64bdaedc740c2d5b9c00516ab989f486625d4",
+      "m_tilde_scalars": [
+        "70b21e23dd51ae6471adc5d06c90fc23e83655c1079b502c3d709bce5e19a008",
+        "075478a035a7f55f9d368335a951da0ad5e6a9f04d961754c6a147e845f4351e",
+        "4c6a77acac59a1bfac9ad79f6ee063718115a7f76b6e8479ec1e210b52d0cd47",
+        "6d9757c6dbc21eedbb9438673f150f50b0da340388288aac43ee5a6b2f98dd2c"
+      ],
+      "s_i": [],
+      "s_tilde_i": []
+    },
+    "A": "818f434f737d58ed13b7cbb53885b7a19fe9b4b7d7dc34d8fcc53ca1bfe376bd569053d8733a89b97fed23da4a04833c",
+    "Abar": "a9067eac3cb7bafbb54e639890583ecef49e646aeec069a8928a04cdc68ddb06236678db77c07f400fb6882ab5aae6bf",
+    "Bbar": "93f1919bfece83649f9717f5976e75a4d35a168ec81cd09a890fbb0ab83625b2bf5cb37e707bc7b1867ddb42538de5cd",
+    "D": "a84e99d1a905304d8e94455054fe91f90bbf4387a65328b370336fdb75b6f274f0096d61363c58a07a2764254cf0f7d2",
+    "T1": "968a4fb570df3053ee9ee0df88590f3fbd47a0dd552d1580e682a633d7c7b65de4d5f7b9ea2cba61c00658f614896b84",
+    "T2": "b9ab4feb224d73a76b8fd21adf5391ec6680f60bf1365a770d7f6be1545a44237de6c449c854910e90716d06ac785c26",
+    "C_i": [],
+    "C_tilde_i": [],
+    "pseudonym": "b04bd002c85e31d2735ee2e6b36aea85147cbf197934f99ae26a7da73b98ebc34561848426aded0967e07fb333f79487",
+    "Ut": "8753ac26af0d2a6e7f035189a56f6098ac62dda68c9b1cd9d2c21e1cdaf8b8e5429ecb8d3244c2cd9cdcb7d4006fbf00",
+    "domain": "18a554af90e12ae7a81bd511901abfe1cf882387033796cc47df19b244a15894",
+    "challenge": "5cd5d4064f46bd399398366ab4d79ea13e6e280ce19f3c58c562ac06f4fb99c1"
+  }
+}
