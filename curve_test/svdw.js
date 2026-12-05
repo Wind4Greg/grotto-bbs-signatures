@@ -21,7 +21,7 @@ const te = new TextEncoder();
 describe('SVDW hash to curve, BN254 vectors (gnark-crypto)', function() {
   const Point = bn254.G1.Point;
   const h = svdwHasher(Point, bn254.fields.Fp, 0n, 3n,
-    {h: 1n, expand: 'xmd', hash: sha256, k: 128});
+    {h_eff: 1n, expand: 'xmd', hash: sha256, k: 128});
   const aff = Q => Q.toAffine();
   const pt = ([x, y]) => ({x: BigInt(x), y: BigInt(y)});
   it('finds Z = 1 (Appendix H.1)', function() {
@@ -66,11 +66,31 @@ describe('BLS48-581 hash to G1 (experimental suite ' + H2C_SUITE_G1 + ')', funct
       assert.equal(Fp.sqr(y), Fp.add(Fp.mul(Fp.sqr(x), x), 1n));
     }
   });
+  it('h_eff = 1 - chi clears the cofactor h = (chi - 1)^2 / 3', function() {
+    const {CHI} = bls48_581;
+    const r = bls48_581.fields.Fr.ORDER;
+    assert.equal(G1.H_EFF, 1n - CHI);
+    assert.equal(G1.COFACTOR, (CHI - 1n) ** 2n / 3n);
+    // EHGP22 Theorem 2: the h-part is Z/((chi - 1)/3) x Z/(chi - 1), so
+    // [1 - chi] kills it, but [(1 - chi)/3] does not always.
+    let needFull = 0;
+    for(let u = 1n; u <= 20n; u++) {
+      const P = G1.mapToCurve(u);
+      const hPart = P.multiplyUnsafe(r - 1n).add(P); // [r] P
+      assert.isFalse(hPart.is0());
+      assert.isTrue(hPart.multiplyUnsafe(G1.H_EFF).is0());
+      if(!hPart.multiplyUnsafe(G1.H_EFF / 3n).is0()) {
+        needFull++;
+      }
+      assert.isTrue(P.multiplyUnsafe(G1.H_EFF).isTorsionFree());
+    }
+    assert.isAbove(needFull, 0);
+  });
   it('u = 0 maps to the 2-torsion point (-1, 0), removed by clearing', function() {
     const {Fp} = bls48_581.fields;
     assert.deepEqual(G1.map(0n), {x: Fp.neg(1n), y: 0n});
     const u1 = 5n;
-    const expected = G1.mapToCurve(u1).multiplyUnsafe(bls48_581.G1.COFACTOR);
+    const expected = G1.mapToCurve(u1).multiplyUnsafe(G1.H_EFF);
     assert.isTrue(G1.encode(0n, u1).equals(expected));
   });
 });
@@ -86,6 +106,7 @@ describe('BLS48-581 hash to G1 regression vectors (self-generated)', function() 
   const pt = ({x, y}) => ({x: BigInt(x), y: BigInt(y)});
   it('constants Z, c1, c2, c4 (RFC 9380 Section 6.6.1)', function() {
     assert.equal(BigInt(H.params.Z), G1.SVDW_Z);
+    assert.equal(BigInt(H.params.h_eff), G1.H_EFF); // 1 - chi
     assert.equal(BigInt(H.params.c1), 9n); // g(Z) = Z^3 + 1
     assert.equal(BigInt(H.params.c2), Fp.neg(1n)); // -Z / 2
     assert.equal(BigInt(H.params.c4), Fp.neg(3n)); // -4 g(Z) / (3 Z^2)

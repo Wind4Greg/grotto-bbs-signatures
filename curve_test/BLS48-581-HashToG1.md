@@ -35,7 +35,7 @@ The parameters follow RFC 9380, Section 8:
 | L | ceil((581 + 256) / 8) = 105 |
 | f | Shallue-van de Woestijne (Section 6.6.1) |
 | Z | 2 |
-| h_eff | h = 0x85555841aaaec4ac |
+| h_eff | 1 - chi = 0x140000382 (see below) |
 | sgn0 | parity (Section 4.1, m = 1) |
 
 Z = 2 is the output of find_z_svdw (Appendix H.1). The map constants of
@@ -67,9 +67,22 @@ expand_message_xof with SHAKE256 supports k = 256 and matches the BBS
 SHAKE-256 ciphersuites. With expand_message_xmd, RFC 9380 requires
 b_in_bytes >= 2k / 8, so SHA-256 would not qualify, but SHA-512 would.
 
-**Why h_eff = h.** This is the conservative choice, and with a 64-bit
-cofactor it is cheap. The smaller h_eff = 1 - chi is also proven to work
-[EHGP22, Theorem 2]; question 2 asks which the suite should use.
+**Why h_eff = 1 - chi.** RFC 9380 permits clearing the cofactor with any
+h_eff that maps E(GF(p)) onto G1 (Section 7). For BLS families with
+k = 0 mod 6, the cofactor (x - 1)^2 / 3 has structure
+Z/((x - 1)/3) x Z/(x - 1), so multiplying by x - 1 clears it
+[EHGP22, Theorem 2]. For BLS48-581 that cofactor is exactly
+h = (chi - 1)^2 / 3. Since r does not divide 1 - chi, multiplying by
+1 - chi is a bijection on G1, and the h-part goes to O.
+
+- **Precedent:** this follows RFC 9380's choice of h_eff = 1 - z for
+  BLS12-381 G1, which rests on the same structure.
+- **Cost:** 1 - chi = 0x140000382 has 33 bits, against 64 for h.
+- **Sign:** 1 - chi (positive), not chi - 1, matching the BLS12-381
+  convention. The two give P and -P, so the sign is part of the suite.
+- **Numbers:** for 40 points from the map, [1 - chi] cleared the cofactor
+  every time, and 27 of them needed the full 1 - chi rather than
+  (1 - chi)/3. The tests repeat this check on 20 points.
 
 ## Exceptional inputs
 
@@ -82,16 +95,16 @@ c2 = -1. This happens for exactly three inputs, u = 0, 1/3 and -1/3:
 - u^2 = -1/9 would also qualify, but -1 is not a square mod p (p = 3 mod 4).
 
 This agrees with RFC 9380, which allows the map to return any point of E.
-Cofactor clearing removes it, because h is even, and so is the alternative
-1 - chi. hash_to_field reaches these inputs only with negligible
+Cofactor clearing removes it, because h_eff = 1 - chi is even.
+hash_to_field reaches these inputs only with negligible
 probability, about 3/p.
 
 However, implementations may represent points only as members of
 prime-order groups. noble-curves, for example, rejects points with y = 0.
 Such implementations must handle the case explicitly. Ours drops a
 2-torsion map output before adding the two map outputs, which gives the
-same result after cofactor clearing because h (T + Q) = h Q for 2-torsion T
-and even h.
+same result after cofactor clearing because h_eff (T + Q) = h_eff Q for
+2-torsion T and even h_eff.
 
 ## What has been checked
 
@@ -104,7 +117,9 @@ and even h.
   - map outputs satisfy the curve equation and sgn0(y) = sgn0(u);
   - hash outputs are in G1, checked with [r - 1] P = -P;
   - the exceptional inputs map to (-1, 0), and encode(0, u1) equals
-    h * map(u1).
+    h_eff * map(u1);
+  - [1 - chi] clears the cofactor of map outputs, while (1 - chi)/3 does
+    not always.
 - **Test vectors:** regression vectors for the RFC 9380 test messages ("",
   "abc", "abcdef0123456789", "q128_...", "a512_...") with
   DST `QUUX-V01-CS02-with-BLS48581G1_XOF:SHAKE-256_SVDW_RO_` are in
@@ -126,24 +141,21 @@ and even h.
 1. **Map choice.** Is SVDW acceptable for a standard, or should we find a
    low-degree isogeny E' -> E with A' B' != 0 and use simplified SWU, as
    RFC 9380 does for BLS12-381 and secp256k1?
-2. **Effective cofactor.** RFC 9380 clears the BLS12-381 G1 cofactor with
-   h_eff = 1 - z, not h. The analogue here, h_eff = 1 - chi (33 bits,
-   against 64 bits for h), is proven to work: for BLS families with
-   k = 0 mod 6, the cofactor (x - 1)^2 / 3 has structure
-   Z/((x - 1)/3) x Z/(x - 1), so multiplying by x - 1 clears it
-   [EHGP22, Theorem 2]. For BLS48-581 that cofactor is exactly h. Our
-   numbers agree: for 40 points from the map, [1 - chi] cleared the
-   cofactor every time, and 27 of them needed the full 1 - chi.
-
-   Should the suite use h_eff = 1 - chi? It would follow RFC 9380's
-   BLS12-381 convention and save a 31-bit multiplication. It changes every
-   output, and its sign matters: 1 - chi and chi - 1 give P and -P.
+2. **Effective cofactor.** Do you agree with h_eff = 1 - chi, including
+   its sign, on the strength of [EHGP22, Theorem 2]? See "Why h_eff =
+   1 - chi" above.
 3. **Hash and security parameter.** Is k = 256 with SHAKE256 right for this
    curve? Should we also define an XMD:SHA-512 variant?
 4. **Naming.** Is `BLS48581G1_XOF:SHAKE-256_SVDW_RO_` a sensible suite ID
    (RFC 9380, Section 8.10 conventions)?
 5. **Exceptional inputs.** Should the specification call out the (-1, 0)
    outputs (u in {0, 1/3, -1/3}) for implementers, as we did above?
+
+## Decisions
+
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-05 | h_eff = 1 - chi (was h) | Proven by [EHGP22, Theorem 2]; follows RFC 9380's BLS12-381 G1 convention; 33-bit instead of 64-bit multiplication. Changes every hash output, so the regression vectors were regenerated. |
 
 ## References
 
