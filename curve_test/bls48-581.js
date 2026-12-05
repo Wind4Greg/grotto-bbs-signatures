@@ -5,9 +5,12 @@
    Appendix C pairing vector, Appendix D.2 serialization vectors), plus
    field, group and pairing properties. */
 import {bls48_581, CHI} from '../lib/curves/bls48-581.js';
+import {extField, primeField} from '../lib/curves/extField.js';
+import {mul8, sqr8} from '../lib/curves/bls48-581-fp8.js';
 import {assert} from 'chai';
 import {dirname} from 'path';
 import {fileURLToPath} from 'url';
+import {fp8Source} from './tools/gen-bls48-581-fp8.js';
 import {readFileSync} from 'fs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -270,6 +273,55 @@ describe('BLS48-581 performance code paths', function() {
     const g = Fp48.fromFlat(Array.from({length: 48}, (_, i) => BigInt('0x' + V.pairing['e_' + i])));
     assert.isTrue(Fp48.eql(Fp48.cyclotomicSqr(g), Fp48.sqr(g)));
     assert.isTrue(Fp48.eql(Fp48.cyclotomicPow(g, 12345n), Fp48.pow(g, 12345n)));
+  });
+  it('expChi (Karabina compressed squaring) equals a^chi', function() {
+    const e = Fp48.fromFlat(Array.from({length: 48}, (_, i) => BigInt('0x' + V.pairing['e_' + i])));
+    // e and a random element after the easy part are both cyclotomic
+    let g = randFp48();
+    g = Fp48.mul(Fp48.conj(g), Fp48.inv(g));
+    g = Fp48.mul(Fp48.frobPow(g, 8), g);
+    for(const a of [e, g]) {
+      assert.isTrue(Fp48.eql(Fp48.expChi(a), Fp48.pow(a, CHI)));
+    }
+    // a = 1 cannot be decompressed (g2 = 0) and takes the fallback path
+    assert.isTrue(Fp48.eql(Fp48.expChi(Fp48.ONE), Fp48.ONE));
+  });
+  it('frobPow(a, n) equals n Frobenius steps', function() {
+    const a = randFp48();
+    let b = a;
+    for(let n = 1; n <= 48; n++) {
+      b = Fp48.frobPow(b, 1);
+      if([1, 2, 3, 4, 8, 16, 24, 47, 48].includes(n)) {
+        assert.isTrue(Fp48.eql(Fp48.frobPow(a, n), b), 'n = ' + n);
+      }
+    }
+    assert.isTrue(Fp48.eql(b, a)); // x^(p^48) = x
+  });
+  it('generated GF(p^8) mul8 and sqr8 match the generic tower', function() {
+    // Reference tower without the generated code or lazy reduction.
+    const F1 = primeField(Fp);
+    const F2 = extField(F1, 2, x => F1.neg(x), 'Fp2');
+    const F4 = extField(F2, 2, x => F2.neg(F2.add(F2.mulByGen(x), x)), 'Fp4');
+    const F8 = extField(F4, 2, x => F4.neg(F4.mulByGen(x)), 'Fp8');
+    const rand8 = () => F8.fromFlat(Array.from({length: 8}, () => rnd(p)));
+    for(let i = 0; i < 20; i++) {
+      const x = rand8();
+      const y = rand8();
+      assert.isTrue(F8.eql(Fp8.reduce(mul8(x, y)), F8.mul(x, y)));
+      assert.isTrue(F8.eql(Fp8.reduce(sqr8(x)), F8.sqr(x)));
+      assert.isTrue(F8.eql(Fp8.mul(x, y), F8.mul(x, y)));
+      // Unreduced inputs, as the lazy tower passes them: negative values
+      // and values above p.
+      const xu = x.map(c => c.map(d => d.map(v => v - 3n * p)));
+      const yu = y.map(c => c.map(d => d.map(v => v + 5n * p)));
+      assert.isTrue(F8.eql(Fp8.reduce(mul8(xu, yu)), F8.mul(x, y)));
+      assert.isTrue(F8.eql(Fp8.reduce(sqr8(xu)), F8.sqr(x)));
+    }
+  });
+  it('lib/curves/bls48-581-fp8.js is up to date with its generator', function() {
+    const file = readFileSync(__dirname + '/../lib/curves/bls48-581-fp8.js', 'utf8');
+    assert.equal(file, fp8Source(),
+      'run: node curve_test/tools/gen-bls48-581-fp8.js');
   });
   it('batched Miller loop equals the product of single loops', function() {
     const P2 = G1.Point.BASE.multiply(5n);
