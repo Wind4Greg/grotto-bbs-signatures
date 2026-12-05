@@ -68,7 +68,8 @@ SHAKE-256 ciphersuites. With expand_message_xmd, RFC 9380 requires
 b_in_bytes >= 2k / 8, so SHA-256 would not qualify, but SHA-512 would.
 
 **Why h_eff = h.** This is the conservative choice, and with a 64-bit
-cofactor it is cheap. A smaller option is discussed under question 2.
+cofactor it is cheap. The smaller h_eff = 1 - chi is also proven to work
+[EHGP22, Theorem 2]; question 2 asks which the suite should use.
 
 ## Exceptional inputs
 
@@ -125,25 +126,35 @@ and even h.
 1. **Map choice.** Is SVDW acceptable for a standard, or should we find a
    low-degree isogeny E' -> E with A' B' != 0 and use simplified SWU, as
    RFC 9380 does for BLS12-381 and secp256k1?
-2. **Effective cofactor.** RFC 9380 uses h_eff = 1 - z for BLS12-381 G1,
-   not h. The analogue here is h_eff = 1 - chi (33 bits, against 64 bits
-   for h). It is valid if [chi - 1] kills the h-part of E(GF(p)). That
-   holds when the h-part is isomorphic to
-   Z/((chi - 1)/3) x Z/(chi - 1), like the structure used for BLS12-381.
-   We have numerical evidence only:
-   - for 40 points from the map, [1 - chi] killed the h-part every time;
-   - 27 of the 40 needed the full 1 - chi, not (1 - chi)/3;
-   - [1 - chi] P passed the G1 membership test in all 40 cases.
+2. **Effective cofactor.** RFC 9380 clears the BLS12-381 G1 cofactor with
+   h_eff = 1 - z, not h. The analogue here, h_eff = 1 - chi (33 bits,
+   against 64 bits for h), is proven to work: for BLS families with
+   k = 0 mod 6, the cofactor (x - 1)^2 / 3 has structure
+   Z/((x - 1)/3) x Z/(x - 1), so multiplying by x - 1 clears it
+   [EHGP22, Theorem 2]. For BLS48-581 that cofactor is exactly h. Our
+   numbers agree: for 40 points from the map, [1 - chi] cleared the
+   cofactor every time, and 27 of them needed the full 1 - chi.
 
-   A cyclic h-part would have given points of order about 2^64. Is there a
-   proof for BLS48 (for example along the lines of Wahby-Boneh 2019), and
-   is the saving worth deviating from h?
+   Should the suite use h_eff = 1 - chi? It would follow RFC 9380's
+   BLS12-381 convention and save a 31-bit multiplication. It changes every
+   output, and its sign matters: 1 - chi and chi - 1 give P and -P.
 3. **Hash and security parameter.** Is k = 256 with SHAKE256 right for this
    curve? Should we also define an XMD:SHA-512 variant?
 4. **Naming.** Is `BLS48581G1_XOF:SHAKE-256_SVDW_RO_` a sensible suite ID
    (RFC 9380, Section 8.10 conventions)?
 5. **Exceptional inputs.** Should the specification call out the (-1, 0)
    outputs (u in {0, 1/3, -1/3}) for implementers, as we did above?
+
+## References
+
+- [EHGP22] Y. El Housni, A. Guillevic, T. Piellard, "Co-factor clearing and
+  subgroup membership testing on pairing-friendly curves", AFRICACRYPT
+  2022, IACR ePrint 2022/352. Theorem 2 covers cofactor clearing;
+  Propositions 8 and 9 cover the G1 and G2 membership tests for BLS48,
+  which the prototype uses to decode points.
+- [Sco21] M. Scott, "A note on group membership tests for G1, G2 and GT on
+  BLS pairing-friendly curves", IACR ePrint 2021/1130.
+- RFC 9380, "Hashing to Elliptic Curves".
 
 ## Related parameters (for context)
 
