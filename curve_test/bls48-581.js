@@ -323,6 +323,27 @@ describe('BLS48-581 performance code paths', function() {
     assert.equal(file, fp8Source(),
       'run: node curve_test/tools/gen-bls48-581-fp8.js');
   });
+  it('precomputed G2 lines give the same Miller loop values', function() {
+    const P = G1.Point.BASE.multiply(99n);
+    // The base point is prepared automatically; an equal point built
+    // separately is not, so its lines are computed on the fly.
+    const base = G2.Point.BASE;
+    const baseCopy = G2.Point.fromAffine(base.toAffine());
+    assert.isFalse(base === baseCopy);
+    assert.isTrue(Fp48.eql(bls48_581.millerLoop(P, base), bls48_581.millerLoop(P, baseCopy)));
+    // prepareG2 on another point, used alone and in a batch
+    const Q = G2.Point.BASE.multiply(7n);
+    const fresh = bls48_581.millerLoop(P, Q);
+    const batch = bls48_581.millerLoopBatch([{g1: P, g2: Q}, {g1: G1.Point.BASE, g2: base}]);
+    assert.strictEqual(bls48_581.prepareG2(Q), Q);
+    assert.isTrue(Fp48.eql(bls48_581.millerLoop(P, Q), fresh));
+    assert.isTrue(Fp48.eql(bls48_581.millerLoopBatch([{g1: P, g2: Q},
+      {g1: G1.Point.BASE, g2: base}]), batch));
+    // e(-B, P2) = e(B, -P2), the form the BBS checks now use
+    const B = G1.Point.BASE.multiply(5n);
+    assert.isTrue(Fp48.eql(bls48_581.pairing(B.negate(), base),
+      bls48_581.pairing(B, base.negate())));
+  });
   it('batched Miller loop equals the product of single loops', function() {
     const P2 = G1.Point.BASE.multiply(5n);
     const Q2 = G2.Point.BASE.multiply(7n);
