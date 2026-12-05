@@ -197,3 +197,87 @@ describe('BLS48-581 pairing (Appendix A.2, Appendix C)', function() {
     assert.isFalse(Fp48.eql(bad, Fp48.ONE));
   });
 });
+
+describe('BLS48-581 performance code paths', function() {
+  this.timeout(120000);
+  const gcd = (a, b) => {
+    while(b) {
+      [a, b] = [b, a % b];
+    }
+    return a;
+  };
+  // Double-and-add for scalars of any size (noble requires scalars < r).
+  const mulBig = (P0, k) => {
+    const neg = k < 0n;
+    let R = P0.constructor.ZERO;
+    for(const bit of (neg ? -k : k).toString(2)) {
+      R = R.double();
+      if(bit === '1') {
+        R = R.add(P0);
+      }
+    }
+    return neg ? R.negate() : R;
+  };
+  // A point on E'(GF(p^8)) found from x, not checked for subgroup membership.
+  const twistPoint = () => {
+    const b2 = Fp8.neg(Fp8.inv(Fp8.fromFlat([0n, 0n, 0n, 0n, 1n, 0n, 0n, 0n])));
+    let x = Fp8.fromFlat([5n, 1n, 2n, 3n, 4n, 5n, 6n, 7n]);
+    for(;;) {
+      try {
+        const y = Fp8.sqrt(Fp8.add(Fp8.mul(Fp8.sqr(x), x), b2));
+        return G2.Point.fromAffine({x, y});
+      } catch{
+        x = Fp8.add(x, Fp8.ONE);
+      }
+    }
+  };
+  it('conditions of the endomorphism subgroup tests hold', function() {
+    const h1 = G1.COFACTOR;
+    const h2 = G2.COFACTOR;
+    assert.equal(p + 1n - (CHI + 1n), h1 * r); // trace t = chi + 1
+    assert.equal(p - CHI, h1 * r);
+    assert.equal(gcd(h1, h2), 1n);
+    assert.notEqual(h1 % r, 0n);
+    assert.notEqual(h2 % r, 0n);
+    assert.equal((CHI ** 8n) ** 2n - CHI ** 8n + 1n, r); // lambda = -chi^8
+  });
+  it('psi satisfies psi^2 - t psi + p = 0 on a point outside G2', function() {
+    const Q = twistPoint();
+    assert.isTrue(mulBig(Q, r * G2.COFACTOR).is0()); // on E'(GF(p^8))
+    assert.isFalse(mulBig(Q, r).is0()); // not in G2
+    const t = CHI + 1n;
+    const rel = G2.psi(G2.psi(Q)).subtract(mulBig(G2.psi(Q), t)).add(mulBig(Q, p));
+    assert.isTrue(rel.is0());
+  });
+  it('endomorphisms act as [chi] on G2 and [-chi^8] on G1', function() {
+    assert.isTrue(G2.psi(G2.Point.BASE).equals(mulBig(G2.Point.BASE, CHI)));
+    assert.isTrue(G2.Point.BASE.isTorsionFree());
+    assert.isTrue(G1.Point.BASE.isTorsionFree());
+    assert.isTrue(G1.hashToCurve(new Uint8Array(3), {DST: 'x'}).isTorsionFree());
+  });
+  it('decoding rejects on-curve points outside G1 and G2', function() {
+    const Q = twistPoint();
+    assert.isFalse(Q.isTorsionFree());
+    assert.throws(() => G2.Point.fromBytes(Q.toBytes(true)), /subgroup/);
+    const P = G1.mapToCurve(7n); // on E, not cofactor cleared
+    assert.isFalse(P.isTorsionFree());
+    assert.isFalse(mulBig(P, r).is0());
+    assert.throws(() => G1.Point.fromBytes(P.toBytes(true)), /subgroup/);
+    assert.isTrue(G1.Point.fromBytes(P.multiplyUnsafe(G1.COFACTOR).toBytes(true))
+      .isTorsionFree());
+  });
+  it('cyclotomic squaring equals squaring after the easy part', function() {
+    const g = Fp48.fromFlat(Array.from({length: 48}, (_, i) => BigInt('0x' + V.pairing['e_' + i])));
+    assert.isTrue(Fp48.eql(Fp48.cyclotomicSqr(g), Fp48.sqr(g)));
+    assert.isTrue(Fp48.eql(Fp48.cyclotomicPow(g, 12345n), Fp48.pow(g, 12345n)));
+  });
+  it('batched Miller loop equals the product of single loops', function() {
+    const P2 = G1.Point.BASE.multiply(5n);
+    const Q2 = G2.Point.BASE.multiply(7n);
+    const batch = bls48_581.millerLoopBatch([{g1: G1.Point.BASE, g2: G2.Point.BASE},
+      {g1: P2, g2: Q2}, {g1: G1.Point.ZERO, g2: Q2}]);
+    const prod = Fp48.mul(bls48_581.millerLoop(G1.Point.BASE, G2.Point.BASE),
+      bls48_581.millerLoop(P2, Q2));
+    assert.isTrue(Fp48.eql(batch, prod));
+  });
+});

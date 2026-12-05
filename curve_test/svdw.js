@@ -74,3 +74,33 @@ describe('BLS48-581 hash to G1 (experimental suite ' + H2C_SUITE_G1 + ')', funct
     assert.isTrue(G1.encode(0n, u1).equals(expected));
   });
 });
+
+describe('BLS48-581 hash to G1 regression vectors (self-generated)', function() {
+  this.timeout(60000);
+  const {G1, fields: {Fp}} = bls48_581;
+  const H = JSON.parse(readFileSync(__dirname + '/fixture_data/bls48-581-hash-to-g1.json'));
+  const aff = Q => {
+    const {x, y} = Q.toAffine();
+    return {x: BigInt(x), y: BigInt(y)};
+  };
+  const pt = ({x, y}) => ({x: BigInt(x), y: BigInt(y)});
+  it('constants Z, c1, c2, c4 (RFC 9380 Section 6.6.1)', function() {
+    assert.equal(BigInt(H.params.Z), G1.SVDW_Z);
+    assert.equal(BigInt(H.params.c1), 9n); // g(Z) = Z^3 + 1
+    assert.equal(BigInt(H.params.c2), Fp.neg(1n)); // -Z / 2
+    assert.equal(BigInt(H.params.c4), Fp.neg(3n)); // -4 g(Z) / (3 Z^2)
+    const c3 = BigInt(H.params.c3); // sqrt(-g(Z) * 3 Z^2) = sqrt(-108), sgn0 = 0
+    assert.equal(Fp.sqr(c3), Fp.neg(108n));
+    assert.equal(c3 % 2n, 0n);
+  });
+  for(const v of H.vectors) {
+    it(`msg "${v.msg.slice(0, 16)}${v.msg.length > 16 ? '...' : ''}"`, function() {
+      const msg = te.encode(v.msg);
+      const [u0, u1] = G1.hashToField(msg, {DST: H.dst});
+      assert.deepEqual([u0, u1], v.u.map(BigInt));
+      assert.deepEqual(aff(G1.mapToCurve(u0)), pt(v.Q0));
+      assert.deepEqual(aff(G1.mapToCurve(u1)), pt(v.Q1));
+      assert.deepEqual(aff(G1.hashToCurve(msg, {DST: H.dst})), pt(v.P));
+    });
+  }
+});
