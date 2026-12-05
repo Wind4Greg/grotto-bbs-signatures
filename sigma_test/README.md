@@ -10,6 +10,11 @@ Run with `npx mocha sigma_test`.
 - `blindPr63Fixtures.js`: regenerates and verifies the commitment, signature
   and proof test vectors of cfrg/draft-irtf-cfrg-bbs-blind-signatures PR #63
   (head `c6d4224`), which adopts compact Sigma proofs.
+- `bls48Sigma.js`: the experimental `sigma-proofs_Shake256_BLS48581` suite
+  (SHAKE256 duplex sponge, BLS48-581 G1), and Blind BBS and pseudonyms on it
+  for the BLS48-581 api_ids. No draft defines the suite, so there are no
+  vectors: it checks the sponge against SHAKE256, sizes, round trips,
+  determinism and rejections. See `curve_test/BLS48-581.md`.
 
 Fixture sources:
 
