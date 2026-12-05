@@ -1,4 +1,4 @@
-/* global Buffer, describe, it */
+/* global Buffer, describe, it, performance */
 /* eslint-disable max-len */
 /* Tests lib/curves/bls48-581.js against
    draft-irtf-cfrg-pairing-friendly-curves-16 (Section 4.3 parameters,
@@ -268,6 +268,32 @@ describe('BLS48-581 performance code paths', function() {
     assert.throws(() => G1.Point.fromBytes(P.toBytes(true)), /subgroup/);
     assert.isTrue(G1.Point.fromBytes(P.multiplyUnsafe(G1.COFACTOR).toBytes(true))
       .isTorsionFree());
+  });
+  it('subgroup checks remember passes, never failures', function() {
+    const P = G1.mapToCurve(11n); // on E, outside G1
+    const Q = twistPoint(); // on E', outside G2
+    for(let i = 0; i < 2; i++) {
+      assert.isFalse(P.isTorsionFree());
+      assert.throws(() => P.assertValidity());
+      assert.isFalse(Q.isTorsionFree());
+    }
+    // A fresh valid point: the first check does the work, a repeat is cached
+    const R = G1.Point.BASE.multiply(987654321n);
+    const time = f => {
+      const t0 = performance.now();
+      f();
+      return performance.now() - t0;
+    };
+    const first = time(() => assert.isTrue(R.isTorsionFree()));
+    let again = 0;
+    for(let i = 0; i < 20; i++) {
+      again += time(() => assert.isTrue(R.isTorsionFree()));
+    }
+    assert.isBelow(again / 20, first / 4);
+    // An equal point in a new object is checked on its own, and passes
+    assert.isTrue(G1.Point.fromAffine(R.toAffine()).isTorsionFree());
+    // Adding a non-subgroup point to a cached one gives a point that fails
+    assert.isFalse(R.add(P).isTorsionFree());
   });
   it('cyclotomic squaring equals squaring after the easy part', function() {
     const g = Fp48.fromFlat(Array.from({length: 48}, (_, i) => BigInt('0x' + V.pairing['e_' + i])));
