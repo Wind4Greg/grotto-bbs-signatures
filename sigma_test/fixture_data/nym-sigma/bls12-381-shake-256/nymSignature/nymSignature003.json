@@ -1,0 +1,75 @@
+{
+  "caseName": "Valid Zero Blind Messages, Multiple Signer Messages Signature",
+  "mockRngParameters": {
+    "SEED": "3.141592653589793238462643383279",
+    "commit": {
+      "DST": "BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_H2G_HM2S_COMMIT_MOCK_RANDOM_SCALARS_DST_",
+      "count": 3
+    }
+  },
+  "signerKeyPair": {
+    "secretKey": "60e55110f76883a13d030b2f6bd11883422d5abde717569fc0731f51237169fc",
+    "publicKey": "a820f230f6ae38503b86c70dc50b61c58a77e45c39ab25c0652bbaa8fa136f2851bd4781c9dcde39fc9d1d52c9e60268061e7d7632171d91aa8d460acee0e96f1e7c4cfb12d3ff9ab5d5dc91c277db75c845d649ef3c4f63aebc364cd55ded0c"
+  },
+  "header": "11223344556677889900aabbccddeeff",
+  "messages": [
+    [
+      "HASH",
+      "9872ad089e452c7b6e283dfac2a80d58e8d0ff71cc4d5e310a1debdda4a45f02"
+    ],
+    [
+      "HASH",
+      "c344136d9ab02da4dd5908bbba913ae6f58c2cc844b802a6f811f5fb075f9b80"
+    ],
+    [
+      "HASH",
+      "7372e9daa5ed31e6cd5c825eac1b855e84476a1d94932aa348e07b73"
+    ],
+    [
+      "HASH",
+      "77fe97eb97a1ebe2e81e4e3597a3ee740a66e9ef2412472c"
+    ],
+    [
+      "HASH",
+      "496694774c5604ab1b2544eababcf0f53278ff50"
+    ],
+    [
+      "HASH",
+      "515ae153e22aae04ad16f759e07237b4"
+    ],
+    [
+      "HASH",
+      "d183ddc6e2665aa4e2f088af"
+    ],
+    [
+      "HASH",
+      "ac55fb33a75909ed"
+    ],
+    [
+      "HASH",
+      "96012096"
+    ],
+    [
+      "HASH",
+      ""
+    ]
+  ],
+  "blindMessages": [],
+  "proverNyms": [
+    "6830ea571e9fca0194d9ebd5c571369d8b81655afe0bbb9c6f5efe934f699418"
+  ],
+  "signer_nym_entropy": "3d40961fce6c09eec24a371322732932503b458d7a4cf7891bdaa765b30027c5",
+  "commitmentWithProof": "990c1837a8af86843213e5b12fbfc962efcaf8fd0e5812a6237b91b00a47b5a34714a60b4c365f72b47a4d9b656dde4771fe1b9a5b75ec99de3fdddc54b71d817bc3f4af97fb82e04f9707551747302a70521080a058a2f9eb1772b09fc0da276aa3c6b7c60fa284ff44ded7c5e824d50a37dca880815daf5300d7a4a94a3b63d094c10b13f7b974ba8dcb3ce9955054",
+  "proverBlind": "643a0c0bc86a50e0d8c00bfe6c8debd85373597e1aef6cc912838bf7dc376e48",
+  "nym_secrets": [
+    "3183d923c36e56a823ea4ae0de4287ca87ff06e5785a57268b39a5fa0269bbdc"
+  ],
+  "signature": "ad0a0326d2d8196fb7942f3d0c5dbdc1d7e7277e5cba6ab3ce6bc9794855f2242b1eb198228c78f4aaa20725ffda015438f11e13cd7fd21dc2247844c26ce34e82264ca2554ef337648ddd66d75c8cf5",
+  "result": {
+    "valid": true
+  },
+  "trace": {
+    "B": "8a2d9aced02797ca4a20dd7655dba6e27a442d482225af27a9ed7da592d196618c41ea235f3774b5656ecd7d3f4813e1",
+    "domain": "0777a5e4e6f3a1c64efe741339dc9c68a50aebaf279b5c0138e70c874e97959f"
+  }
+}
