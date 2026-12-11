@@ -4,24 +4,19 @@ Scripts that generate the BBS pseudonym test vectors for both ciphersuites from
 the input files in `inputs/`. Results are written to `outputs/` (gitignored)
 with the same directory layout.
 
-Run from the repository root, in this order:
+Run from the repository root:
 
 ```
 node NymTestGeneration/generatorsTestGen.js
-node NymTestGeneration/nymCommitTestGen.js
-node NymTestGeneration/nymSignTestGen.js
-node NymTestGeneration/nymProofTestGen.js
+node NymTestGeneration/nymSigmaTestGen.js
 ```
 
-`nymProofTestGen.js` reads the signature outputs named by each proof input's
-`signatureFile`, so run `nymSignTestGen.js` first.
-
-The scripts double as self checks:
-
-- `nymSignTestGen.js` runs `VerifyFinalizeWithNym` on each signature, which
-  throws if the signature is invalid, and records the resulting `nym_secrets`.
-- `nymProofTestGen.js` runs `ProofVerifyWithNym` on each proof and throws if
-  the result differs from the input's `result.valid`.
+`nymSigmaTestGen.js` writes the commitment, signature and proof vectors of
+draft-irtf-cfrg-bbs-per-verifier-linkability-06 (compact Sigma proofs) to
+`outputs/sigma/`, and compares every output with the draft's fixtures in
+`pseudonym_test/fixture_data`. It also self-checks: each signature is run
+through `VerifyFinalizeWithNym`, which throws if the signature is invalid, and
+each proof through `ProofVerifyWithNym`.
 
 ## Cases
 

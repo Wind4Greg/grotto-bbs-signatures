@@ -1,27 +1,25 @@
 /* global console, process */
 /* eslint-disable max-len */
 /*
-  Generates the pseudonym test vectors in the compact Sigma proof format
-  (lib/PseudonymSigma.js; pseudonym draft PR #19, following Blind BBS PR #63),
-  from inputs/, into outputs/sigma/. Run from the repository root:
+  Generates the pseudonym test vectors of
+  draft-irtf-cfrg-bbs-per-verifier-linkability-06 (compact Sigma proofs,
+  lib/PseudonymBBS.js), from inputs/, into outputs/sigma/. Run from the repository root:
 
     node NymTestGeneration/nymSigmaTestGen.js
 
-  Randomness follows PR #63's test-vector rules. Nonce tags are
+  Randomness follows the Blind BBS draft's test-vector rules. Nonce tags are
     TestDRNG-SIGMA-PROOFS-CMPT-<ciphersuite>-CommitmentProof-<suite>-<file>
     TestDRNG-SIGMA-PROOFS-CMPT-<ciphersuite>-BbsProofWithPseudonym-<suite>-<file>
   A signature vector reuses the commitment of the commit vector with the same
   blind messages and prover nyms when there is one, and otherwise commits
-  under its own tag; either way its nonceTag is recorded (PR #19 records it
-  only in the second case). Every output is self-checked, checked against the
-  old-format vectors in pseudonym_test/fixture_data for all values the Sigma
-  change leaves alone, and compared with PR #19's fixtures in
-  sigma_test/fixture_data/nym-sigma.
+  under its own tag; either way its nonceTag is recorded (the draft's fixtures
+  record it only in the second case). Every output is self-checked, and
+  compared with the draft's fixtures in pseudonym_test/fixture_data.
 */
 import {API_ID_PSEUDONYM_BBS_SHA, API_ID_PSEUDONYM_BBS_SHAKE, bytesToHex,
   hexToBytes, numberToHex} from '../lib/BBS.js';
 import {BlindSignWithNym, CommitWithNym, ProofGenWithNym, ProofVerifyWithNym,
-  VerifyFinalizeWithNym} from '../lib/PseudonymSigma.js';
+  VerifyFinalizeWithNym} from '../lib/PseudonymBBS.js';
 import {commitPick, commitTrace, compareToReference, hex, legacyBatch,
   nonceTag, pointHex, proofPick, proofTrace}
   from '../BlindTestGeneration/sigmaGenUtils.js';
@@ -32,7 +30,7 @@ import {testDRNG} from '../lib/Sigma.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OLD = __dirname + '/../pseudonym_test/fixture_data/';
-const REF = __dirname + '/../sigma_test/fixture_data/nym-sigma/';
+const REF = OLD;
 const toMsgs = list => (list || []).map(([flag, v]) => [flag, hexToBytes(v)]);
 const toScalars = list => list.map(s => BigInt('0x' + s));
 const problems = [];
@@ -47,7 +45,7 @@ function expectSame(what, got, old) {
 async function write(dir, fn, obj) {
   await mkdir(dir, {recursive: true});
   await writeFile(dir + fn, JSON.stringify(obj, null, 2) + '\n');
-  // Compare with PR #19's fixture of the same name.
+  // Compare with the draft's fixture of the same name.
   const [suite, kind] = dir.split('/').filter(Boolean).slice(-2);
   let ref;
   try {
@@ -183,16 +181,16 @@ for(const [suite, api_id] of [['bls12-381-sha-256', API_ID_PSEUDONYM_BBS_SHA],
   }
 }
 if(problems.length) {
-  console.log('Differences from the old-format vectors in values that should not change:');
+  console.log('Differences from the draft\'s fixtures in values independent of the proof system:');
   problems.forEach(p => console.log('  ' + p));
   process.exitCode = 1;
 } else {
-  console.log('All values independent of the proof system match the old-format vectors.');
+  console.log('All values independent of the proof system match the draft\'s fixtures.');
 }
 if(mismatches.length) {
-  console.log('Differences from PR #19\'s fixtures:');
+  console.log('Differences from the draft\'s fixtures:');
   mismatches.forEach(p => console.log('  ' + p));
   process.exitCode = 1;
 } else {
-  console.log('All outputs match PR #19\'s fixtures.');
+  console.log('All outputs match the draft\'s fixtures.');
 }

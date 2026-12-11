@@ -9,11 +9,12 @@ signature suite. There are currently three specification in this suite:
 
 All are being developed within [Crypto Forum Research Group (CFRG) of the IRTF](https://datatracker.ietf.org/rg/cfrg/about/).
 
-## Status as of 2026-11-11
+## Status as of 2026-12-11
 
 1. The `lib/BBS.js` implementation *validates* against the test vectors in the **14** draft.
-2. The `lib/BlindBBS.js` implementation was used to generate the test vectors in the current Blind BBS draft (see the `fixtures/fixture_data` directory in the [Blind BBS document repo](https://github.com/cfrg/draft-irtf-cfrg-bbs-blind-signatures)).
-3. The `lib/PseudonymsBBS.js` has been updated along with the draft specification. This implementation was used to generate the test vectors.
+2. The `lib/BlindBBS.js` implementation follows the **06** Blind BBS draft, whose commitment and presentation proofs are compact Sigma proofs ([draft-irtf-cfrg-sigma-protocols-04](https://datatracker.ietf.org/doc/draft-irtf-cfrg-sigma-protocols/), implemented in `lib/Sigma.js`). It reproduces all of the draft's test vectors (`blind_test/vectors.js`; generator `BlindTestGeneration/sigmaTestGen.js`).
+3. The `lib/PseudonymBBS.js` implementation follows the **06** BBS Pseudonyms draft, built on the Blind BBS Sigma proofs, and reproduces all of its test vectors (`pseudonym_test/nymVectors.js`; generator `NymTestGeneration/nymSigmaTestGen.js`).
+4. `lib/Sigma.js` reproduces the BLS12-381 test vectors of draft-irtf-cfrg-sigma-protocols-04 and the SHAKE128 duplex sponge vectors of draft-irtf-cfrg-fiat-shamir-04 (`sigma_test/sigmaVectors.js`).
 
 Note that there are other draft implementations available notably in Rust, Typescript, etc... This is a straightforward *JavaScript only* implementation with a single dependency on the [noble-curves](https://github.com/paulmillr/noble-curves) project which has a single dependency on the [noble-hash](https://github.com/paulmillr/noble-hashes) project. This implementation can be used with Node.js or in the browser. We provide Node.js based example code and you can see our [BBS Signature Demo](https://www.grotto-networking.com/BBSDemo/) where we use this library in the browser to demonstrate interactively the properties of BBS signatures.
 
@@ -253,6 +254,8 @@ The Blind BBS and Pseudonym APIs differ from the BBS API above:
 
 - Messages are `[flag, value]` pairs, where `value` is a byte array and `flag` is `'HASH'` (hash the message to a scalar) or `'RAW'` (use the message bytes as a scalar, which must be less than the group order). The functions convert the messages to scalars and prepare the generators themselves.
 - Instead of disclosed indexes, a proof takes one disclosure per message: `'DISCLOSE'`, `'HIDE'` or `'COMMIT'`. `'COMMIT'` is *committed disclosure*: the message stays hidden, but the proof includes a commitment to it, and `add_zkp_info` returns the values needed to use that commitment in additional zero knowledge proofs.
+- Commitments and proofs carry compact Sigma proofs. A commitment with proof is `48 + (M + 2) * 32` bytes for `M` committed messages. A proof is `(3 + N) * 48 + (4 + U + N) * 32` bytes for `U` hidden and `N` committed signed scalars; the verifier computes `U` and `N` from the disclosures.
+- `Commit`, `BlindProofGen` and their pseudonym equivalents take optional trailing arguments `rand_scalars`, `nonce_rng` (the Sigma proof nonces) and `trace`, used to reproduce test vectors. Applications should leave them out.
 
 The full example is [examples/blind/walkthroughSimple.js](examples/blind/walkthroughSimple.js).
 

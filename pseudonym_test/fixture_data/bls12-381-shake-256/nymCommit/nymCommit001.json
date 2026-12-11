@@ -4,7 +4,8 @@
     "SEED": "3.141592653589793238462643383279",
     "commit": {
       "DST": "BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_H2G_HM2S_COMMIT_MOCK_RANDOM_SCALARS_DST_",
-      "count": 3
+      "count": 3,
+      "nonceTag": "TestDRNG-SIGMA-PROOFS-CMPT-sigma-proofs_Shake128_BLS12381-CommitmentProof-bls12-381-shake-256-nymCommit001"
     }
   },
   "blindMessages": [],
@@ -12,15 +13,15 @@
     "6830ea571e9fca0194d9ebd5c571369d8b81655afe0bbb9c6f5efe934f699418"
   ],
   "proverBlind": "643a0c0bc86a50e0d8c00bfe6c8debd85373597e1aef6cc912838bf7dc376e48",
-  "commitmentWithProof": "990c1837a8af86843213e5b12fbfc962efcaf8fd0e5812a6237b91b00a47b5a34714a60b4c365f72b47a4d9b656dde4753a18a8286aca2bf58e8bb9a3d77a3e0052aefc427e5e47b666255e53cfcaa7d34d36adc13da01798b8eb041652a57c3b595ace54ed5eee43370c1697eb5ce996020d88ca5d811c011cde10c6c07dc2f4acbc89bd5652414d5b8823a250ed40b",
+  "commitmentWithProof": "990c1837a8af86843213e5b12fbfc962efcaf8fd0e5812a6237b91b00a47b5a34714a60b4c365f72b47a4d9b656dde4771fe1b9a5b75ec99de3fdddc54b71d817bc3f4af97fb82e04f9707551747302a70521080a058a2f9eb1772b09fc0da276aa3c6b7c60fa284ff44ded7c5e824d50a37dca880815daf5300d7a4a94a3b63d094c10b13f7b974ba8dcb3ce9955054",
   "result": {
     "valid": true
   },
   "trace": {
     "random_scalars": {
-      "s_tilde": "40e7b7bc3a17cbd4fa61f81728b6f1224a934a34f8cd57000c360f1b301690b8",
+      "s_tilde": "0625a9561266981e318823b4059ad1715b2bc5205a3291018cf76e66ce609081",
       "m_tildes": [
-        "43a77228890e6cf2c297292b8989751a6e0c9713caa592f39e61e23a997321cb"
+        "62e3a02ab7055d4d7281236cd1a0976ed5d3ff098e4f9e3eab66bfa1890f3ad6"
       ]
     }
   }

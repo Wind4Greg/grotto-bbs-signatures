@@ -68,7 +68,8 @@ for(const api_id of [API_ID_PSEUDONYM_BBS_SHA, API_ID_PSEUDONYM_BBS_SHAKE]) {
         const expectedScalars = await messages_to_scalars(committedMessages, api_id);
         assert.deepEqual(committed_message_scalars.map(m => BigInt('0x' + m)), expectedScalars);
         // Each commitment C_i in the proof must open to Y_0 * s_i + Y_1 * m_i
-        const [, commitments_proof] = octets_to_proof(proof, N);
+        const U = proofFixture.trace.randomScalars.m_tilde_scalars.length;
+        const commitments_proof = octets_to_proof(proof, U, N);
         const [Y_0, Y_1] = (await prepareGenerators(2, 'COM_DIS_' + api_id)).generators;
         for(let i = 0; i < N; i++) {
           const C_i = Y_0.multiply(BigInt('0x' + commitment_rands[i]))

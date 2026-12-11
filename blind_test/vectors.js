@@ -1,11 +1,11 @@
 /* global describe, it, TextEncoder */
 /* eslint-disable max-len */
 /*
-  Reproduces the test vectors of cfrg/draft-irtf-cfrg-bbs-blind-signatures
-  PR #63 (head c6d4224) with lib/BlindSigma.js. Fixtures are copied into
-  fixture_data/blind-pr63.
+  Reproduces and verifies the test vectors of
+  draft-irtf-cfrg-bbs-blind-signatures-06 (fixture_data/, copied from the
+  draft's fixtures/fixture_data) with lib/BlindBBS.js.
 
-  Randomness per the PR's Test Vectors section: the signature randomizers,
+  Randomness per the draft's Test Vectors section: the signature randomizers,
   issuance blinding factor and committed-disclosure blinding scalars come from
   one call to the mocked BBS sampler with the recorded count; Sigma nonces
   come from the Sigma test PRNG seeded with the per-vector nonceTag.
@@ -13,7 +13,7 @@
 import {API_ID_BLIND_BBS_SHA, API_ID_BLIND_BBS_SHAKE, bytesToHex, hexToBytes,
   numberToHex, prepareGenerators, seeded_random_scalars} from '../lib/BBS.js';
 import {BlindProofGen, BlindProofVerify, BlindSign, Commit,
-  deserialize_and_validate_commit} from '../lib/BlindSigma.js';
+  deserialize_and_validate_commit} from '../lib/BlindBBS.js';
 import {readdir, readFile} from 'fs/promises';
 import {assert} from 'chai';
 import {dirname} from 'path';
@@ -21,7 +21,7 @@ import {fileURLToPath} from 'url';
 import {testDRNG} from '../lib/Sigma.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const BASE = __dirname + '/fixture_data/blind-pr63/';
+const BASE = __dirname + '/fixture_data/';
 const te = new TextEncoder();
 const hex = s => numberToHex(s, 32);
 const pointHex = P => bytesToHex(P.toBytes(true));
@@ -53,7 +53,7 @@ for(const [suite, api_id] of [['bls12-381-sha-256', API_ID_BLIND_BBS_SHA],
   const proofs = await loadDir(BASE + suite + '/proof/');
   const generators = JSON.parse(await readFile(BASE + suite + '/generators.json'));
 
-  describe(`PR #63 fixtures ${suite}: generators`, function() {
+  describe(`Blind BBS vectors ${suite}: generators`, function() {
     it('commitment generators Y_0, Y_1', async function() {
       const {api_id: comApi, Y_0, Y_1} = generators.commitmentGenerators;
       assert.equal(comApi, 'COM_DIS_' + api_id);
@@ -62,7 +62,7 @@ for(const [suite, api_id] of [['bls12-381-sha-256', API_ID_BLIND_BBS_SHA],
     });
   });
 
-  describe(`PR #63 fixtures ${suite}: commitments`, function() {
+  describe(`Blind BBS vectors ${suite}: commitments`, function() {
     for(const f of commits) {
       it(`${f.filename}: ${f.caseName}`, async function() {
         const rng = f.mockRngParameters;
@@ -85,7 +85,7 @@ for(const [suite, api_id] of [['bls12-381-sha-256', API_ID_BLIND_BBS_SHA],
     }
   });
 
-  describe(`PR #63 fixtures ${suite}: signatures`, function() {
+  describe(`Blind BBS vectors ${suite}: signatures`, function() {
     for(const f of sigs) {
       it(`${f.filename}: ${f.caseName}`, async function() {
         const sig = await BlindSign(BigInt('0x' + f.signerKeyPair.secretKey),
@@ -97,7 +97,7 @@ for(const [suite, api_id] of [['bls12-381-sha-256', API_ID_BLIND_BBS_SHA],
     }
   });
 
-  describe(`PR #63 fixtures ${suite}: proofs`, function() {
+  describe(`Blind BBS vectors ${suite}: proofs`, function() {
     for(const f of proofs) {
       it(`${f.filename}: ${f.caseName}`, async function() {
         const sigInfo = sigs.find(s => s.filename === f.signatureFile);

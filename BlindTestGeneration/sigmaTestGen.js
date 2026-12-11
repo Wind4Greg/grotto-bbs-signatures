@@ -1,21 +1,21 @@
 /* global console */
 /* eslint-disable max-len */
 /*
-  Generates the Blind BBS test vectors in the compact Sigma proof format of
-  cfrg/draft-irtf-cfrg-bbs-blind-signatures PR #63, from inputs/, into
-  outputs/sigma/. Run from the repository root:
+  Generates the Blind BBS test vectors of
+  draft-irtf-cfrg-bbs-blind-signatures-06 (compact Sigma proofs), from
+  inputs/, into outputs/sigma/. Run from the repository root:
 
     node BlindTestGeneration/sigmaTestGen.js
 
   Signature vectors reuse the commitment of the commit vector with the same
-  blind messages (as PR #63's vectors do). Every output is self-checked, and
-  compared with PR #63's fixtures in sigma_test/fixture_data/blind-pr63.
+  blind messages (as the draft's vectors do). Every output is self-checked,
+  and compared with the draft's fixtures in blind_test/fixture_data.
 */
 import {API_ID_BLIND_BBS_SHA, API_ID_BLIND_BBS_SHAKE, bytesToHex, hexToBytes,
   prepareGenerators} from '../lib/BBS.js';
-import {B_calculate, messages_to_scalars, traceInfo} from '../lib/BlindBBS.js';
-import {BlindProofGen, BlindProofVerify, BlindSign, Commit,
-  deserialize_and_validate_commit} from '../lib/BlindSigma.js';
+import {B_calculate, BlindProofGen, BlindProofVerify, BlindSign, Commit,
+  deserialize_and_validate_commit, messages_to_scalars, traceInfo}
+  from '../lib/BlindBBS.js';
 import {commitPick, commitTrace, compareToReference, hex, legacyBatch, nonceTag,
   pointHex, proofPick, proofTrace} from './sigmaGenUtils.js';
 import {mkdir, readdir, readFile, writeFile} from 'fs/promises';
@@ -24,7 +24,7 @@ import {fileURLToPath} from 'url';
 import {testDRNG} from '../lib/Sigma.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const REF = __dirname + '/../sigma_test/fixture_data/blind-pr63/';
+const REF = __dirname + '/../blind_test/fixture_data/';
 const toMsgs = list => (list || []).map(([flag, v]) => [flag, hexToBytes(v)]);
 let mismatches = 0;
 
@@ -44,7 +44,7 @@ async function emit(outDir, sub, fn, obj, refPath) {
     const diff = compareToReference(obj, ref);
     if(diff.length) {
       mismatches++;
-      console.log(`  MISMATCH vs PR #63 ${sub}${fn}: ${diff.join(', ')}`);
+      console.log(`  MISMATCH vs draft fixture ${sub}${fn}: ${diff.join(', ')}`);
     }
   }
 }
@@ -163,5 +163,5 @@ for(const [suite, api_id] of [['bls12-381-sha-256', API_ID_BLIND_BBS_SHA],
     await emit(outDir, 'proof/', fn, f, REF + suite + '/proof/' + fn);
   }
 }
-console.log(mismatches ? `${mismatches} files differ from PR #63` :
-  'All outputs match PR #63\'s fixtures.');
+console.log(mismatches ? `${mismatches} files differ from the draft's fixtures` :
+  'All outputs match the draft\'s fixtures.');
